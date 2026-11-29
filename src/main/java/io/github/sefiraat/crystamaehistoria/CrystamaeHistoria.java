@@ -155,7 +155,7 @@ public class CrystamaeHistoria extends AbstractAddon {
         getLogger().info("########################################");
         getLogger().info("    Crystamae Historia - By Sefiraat    ");
         getLogger().info("########################################");
-        getLogger().info("The chronicles continue! | Maintained by wickidcow");
+        getLogger().info("✦ 🔮 Loading Crystamae Historia... ✦ | Maintained by wickidcow");
         getLogger().info("Report issues: https://github.com/wickidcow/SF_CrystamaeHistoria/issues");
 
         try {
