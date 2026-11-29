@@ -25,7 +25,7 @@
     <repository><id>mcmmo-repo</id><url>https://nexus.neetgames.com/repository/maven-public</url></repository>
     <repository><id>jeff-media-public</id><url>https://repo.jeff-media.com/public/</url></repository>
     <repository><id>bg-repo</id><url>https://repo.bg-software.com/repository/api/</url></repository>
-    <repository><id>rosewood-repo</id><url>https://repo.rosewooddev.io/repository/public/</url></repository>
+    <repository><id>modrinth</id><url>https://api.modrinth.com/maven</url><releases><enabled>true</enabled></releases><snapshots><enabled>false</enabled></snapshots></repository>
   </repositories>
 
   <build>
@@ -97,7 +97,7 @@
     <dependency><groupId>com.gmail.nossr50.mcMMO</groupId><artifactId>mcMMO</artifactId><version>2.1.217</version><scope>provided</scope><exclusions><exclusion><groupId>*</groupId><artifactId>*</artifactId></exclusion></exclusions></dependency>
     <dependency><groupId>com.elmakers.mine.bukkit</groupId><artifactId>EffectLib</artifactId><version>9.4</version></dependency>
     <dependency><groupId>com.bgsoftware</groupId><artifactId>WildStackerAPI</artifactId><version>2022.6</version><scope>provided</scope></dependency>
-    <dependency><groupId>dev.rosewood</groupId><artifactId>rosestacker</artifactId><version>1.5.1</version><scope>provided</scope></dependency>
+    <dependency><groupId>maven.modrinth</groupId><artifactId>Bt25s2nb</artifactId><version>d0YeeOKd</version><scope>provided</scope> <!-- RoseStacker 1.5.42 --></dependency>
     <dependency><groupId>com.github.Sefiraat</groupId><artifactId>Netheopoiesis</artifactId><version>8d1af6c570</version><scope>provided</scope></dependency>
     <dependency><groupId>io.github.mooy1</groupId><artifactId>InfinityLib</artifactId><version>7e03c79</version></dependency>
   </dependencies>
