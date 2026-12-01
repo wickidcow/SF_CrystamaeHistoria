@@ -182,22 +182,50 @@ jobs:
       # Ordinary branch builds produce artifacts only. Tag publishing must never
       # overwrite or silently modify an already published release.
       - name: Publish a new tagged release only
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: >-
+          startsWith(github.ref, 'refs/tags/v') ||
+          (github.event_name == 'push' && github.ref == 'refs/heads/master' &&
+          contains(github.event.head_commit.message, '[release-crystamaehistoria-1.0.4]'))
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          TAG="${GITHUB_REF_NAME}"
-          test "${TAG}" = "v${VERSION}"
+          TAG="v${VERSION}"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          if [[ "$GITHUB_REF" == "refs/heads/master" ]]; then
+            test "$GITHUB_EVENT_NAME" = push
+            git log -1 --format=%B | grep -Fq '[release-crystamaehistoria-1.0.4]'
+            test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/master" --jq '.object.sha')" = "$GITHUB_SHA"
+            for endpoint in "releases/tags/$TAG" "git/ref/tags/$TAG"; do
+              if gh api "repos/$GITHUB_REPOSITORY/$endpoint" >/dev/null 2>"$RUNNER_TEMP/release-absence.err"; then
+                echo "Refusing to reuse existing tag or release" >&2
+                exit 1
+              elif ! grep -Fq 'HTTP 404' "$RUNNER_TEMP/release-absence.err"; then
+                cat "$RUNNER_TEMP/release-absence.err" >&2
+                exit 1
+              fi
+            done
+          else
+            test "$GITHUB_REF" = "refs/tags/$TAG"
+          fi
           JAR="dist/${OUTPUT_NAME}"
           test -s "${JAR}"
           if gh release view "${TAG}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
             echo "Refusing to modify existing published release ${TAG}" >&2
             exit 1
           fi
-          gh release create "${TAG}" "${JAR}" \
+          test -s "$JAR"
+          unzip -tqq "$JAR"
+          if [[ "$GITHUB_REF" == "refs/heads/master" ]]; then
+            test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/master" --jq '.object.sha')" = "$GITHUB_SHA"
+            gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" -f "ref=refs/tags/$TAG" -f "sha=$GITHUB_SHA" >/dev/null
+          fi
+          gh release create "${TAG}" "${JAR}" --verify-tag \
             --repo "${GITHUB_REPOSITORY}" \
             --target "${GITHUB_SHA}" \
             --title "CrystamaeHistoria ${VERSION}" \
             --generate-notes
+          mkdir -p verified-release
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "$OUTPUT_NAME" --dir verified-release
+          cmp "$JAR" "verified-release/$OUTPUT_NAME"
