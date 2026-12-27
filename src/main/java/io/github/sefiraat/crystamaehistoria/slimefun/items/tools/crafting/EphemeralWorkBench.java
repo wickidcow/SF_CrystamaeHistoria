@@ -12,7 +12,6 @@ import io.github.thebusybiscuit.slimefun4.libraries.dough.inventory.InvUtils;
 import io.github.thebusybiscuit.slimefun4.libraries.dough.items.CustomItemStack;
 import io.github.thebusybiscuit.slimefun4.libraries.dough.items.ItemUtils;
 import io.github.thebusybiscuit.slimefun4.utils.ChestMenuUtils;
-import io.github.thebusybiscuit.slimefun4.utils.SlimefunUtils;
 import io.github.thebusybiscuit.slimefun4.utils.itemstack.ItemStackWrapper;
 import me.mrCookieSlime.CSCoreLibPlugin.general.Inventory.ChestMenu;
 import org.bukkit.Bukkit;
@@ -143,7 +142,7 @@ public class EphemeralWorkBench extends SlimefunItem {
 
         private boolean testRecipe(ItemStack[] input, ItemStack[] recipe) {
             for (int test = 0; test < recipe.length; test++) {
-                if (!SlimefunUtils.isItemSimilar(input[test], recipe[test], true, false)) {
+                if (!CraftingIngredients.matches(input[test], recipe[test], false)) {
                     return false;
                 }
             }
